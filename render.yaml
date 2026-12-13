@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: errorbook
+    runtime: node
+    plan: free
+    buildCommand: echo "no build"
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: AI_BASE_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: ACCESS_TOKEN
+        sync: false
+      # 免费实例没有持久磁盘，数据库用运行时本地路径；
+      # 实例重启/重新部署后会从 seed 自动重建 382 题 + 55 卡。
+      # 若以后升级到付费实例(Starter 及以上)，可启用下方 disk 并把 DB_PATH 改为 /data/errorbook.db。
+      - key: DB_PATH
+        value: data/errorbook.db
+    # disk 仅付费实例支持，免费档不要启用：
+    # disk:
+    #   name: errorbook-data
+    #   mountPath: /data
+    #   sizeGB: 1

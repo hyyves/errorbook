@@ -1,0 +1,5 @@
+.env
+data/*.db
+node_modules/
+*.log
+# 种子数据是内置初始题库，需要随仓库一起部署，不要忽略 seed/

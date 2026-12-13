@@ -1,0 +1,11 @@
+{
+  "name": "errorbook-server",
+  "version": "1.0.0",
+  "description": "个人错题本全栈后端（Node 内置 http + node:sqlite，零外部依赖）",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
