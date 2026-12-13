@@ -10,7 +10,12 @@ const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
 const WEB_DIR = path.join(__dirname, 'public');
 // 数据库路径：云平台持久卷用 DB_PATH 指定（如 /data/errorbook.db），缺省用本地 data/
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'errorbook.db');
+// Serverless（Netlify/Vercel）只有 /tmp 可写，自动退到临时目录（重启即清空，仅供演示）
+const IS_SERVERLESS = !!(process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DEFAULT_DB = IS_SERVERLESS
+  ? path.join(require('os').tmpdir(), 'errorbook.db')
+  : path.join(__dirname, 'data', 'errorbook.db');
+const DB_PATH = process.env.DB_PATH || DEFAULT_DB;
 // 访问口令：设置 ACCESS_TOKEN 后，所有 /api 与页面都需口令（登录页输入，存 localStorage）。
 // 不设置则不校验（仅本机/内网自用）。
 const ACCESS_TOKEN = (process.env.ACCESS_TOKEN || '').trim();
