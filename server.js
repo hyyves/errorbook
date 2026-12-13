@@ -354,4 +354,12 @@ if(r.ok){localStorage.setItem(KEY,v);location.href='/';}else{e.textContent='口�
   res.end(html);
 }
 
-server.listen(PORT, HOST, () => console.log(`错题本后端运行: http://${HOST}:${PORT}  (AI ${AI.apiKey ? '已配置' : '未配置'}${ACCESS_TOKEN ? '，口令已启用' : ''})`));
+// 请求处理器：本地/常驻平台自行监听；Serverless 平台（Vercel）直接调用导出的 handler
+const handler = server.listeners('request')[0];
+
+if (require.main === module) {
+  server.listen(PORT, HOST, () => console.log(`错题本后端运行: http://${HOST}:${PORT}  (AI ${AI.apiKey ? '已配置' : '未配置'}${ACCESS_TOKEN ? '，口令已启用' : ''})`));
+}
+
+module.exports = handler;
+module.exports.handler = handler;
