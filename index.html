@@ -16629,12 +16629,12 @@ async function callChat(messages,maxTokens){
   if(!c.apiKey)throw new Error("未配置 API Key");
   if(!c.model)throw new Error("未填写模型名/接入点 ID");
   const url=c.baseUrl.replace(/\/+$/,"")+"/chat/completions";
-  const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),90000);
+  const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),150000);
   let resp;
   try{
     resp=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.apiKey},
-      body:JSON.stringify({model:c.model,messages:messages,temperature:0.7,max_tokens:maxTokens||3000}),signal:ctrl.signal});
-  }catch(e){clearTimeout(tm);throw new Error(e.name==="AbortError"?"请求超时（90 秒）":"网络或跨域被拦截："+e.message);}
+      body:JSON.stringify({model:c.model,messages:messages,temperature:0.3,max_tokens:maxTokens||6000}),signal:ctrl.signal});
+  }catch(e){clearTimeout(tm);throw new Error(e.name==="AbortError"?"请求超时（150 秒）":"网络或跨域被拦截："+e.message);}
   clearTimeout(tm);
   if(!resp.ok){let t="";try{t=(await resp.text()).slice(0,220);}catch(e){}throw new Error("HTTP "+resp.status+" "+t);}
   const data=await resp.json();
@@ -16694,6 +16694,7 @@ async function generateVariants(qid,btn){
   host.appendChild(wrap);btn.disabled=true;
   try{
     let arr=[];
+    let raw="";
     let backendErr=null;
     if(useBackend){
       try{ arr=await backendAiVariants(q); }
@@ -16702,14 +16703,14 @@ async function generateVariants(qid,btn){
     // 后端未配置/调用失败时，若本机填了 Key 则回退直连
     if(!arr.length && c.apiKey && c.model){
       const sys="你是大学考试命题助手。依据给定错题的考点、题型、难度生成同类变式题。要求：1)严格依据教材与原题考点，不编造错误结论；2)题干、答案、分步解析齐全；3)数学公式用LaTeX，分式用\\frac{}{}；4)由易到难；5)只输出JSON数组，不要解释、不要markdown代码围栏。每个元素字段：stem(题干，选项用\\n分隔)、answer(答案)、steps(字符串数组，可空)、knowledge(字符串数组)、difficulty(basic/mid/hard)。";
-      const user="原题：\n"+JSON.stringify({subject:q.subject,chapter:q.chapter,qtype:q.qtype,stem:q.stem,answer:q.answer,knowledge:q.knowledge||[],methods:q.methods||[]})+"\n请生成 5 道同考点、同题型、难度相近的变式题，只输出 JSON 数组。";
-      const content=await callChat([{role:"system",content:sys},{role:"user",content:user}],3000);
-      arr=extractJsonArray(content);
+      const user="原题：\n"+JSON.stringify({subject:q.subject,chapter:q.chapter,qtype:q.qtype,stem:q.stem,answer:q.answer,knowledge:q.knowledge||[],methods:q.methods||[]})+"\n请生成 3 道同考点、同题型、难度相近的变式题，只输出 JSON 数组。";
+      raw=await callChat([{role:"system",content:sys},{role:"user",content:user}],6000);
+      arr=extractJsonArray(raw);
       if(!arr.length&&backendErr)throw backendErr;
     }else if(!arr.length&&backendErr){
       throw backendErr;
     }
-    if(!arr.length)throw new Error("模型返回无法解析为题目数组，可重试或更换模型");
+    if(!arr.length)throw new Error("模型返回无法解析为题目数组（共 "+raw.length+" 字"+(raw?"，开头："+raw.replace(/\s+/g," ").slice(0,90):"，内容为空")+"），可重试或更换模型");
     renderAiResult(qid,arr);
   }catch(e){
     wrap.innerHTML=`<div style="color:#c0392b;font-weight:700">生成失败：${esc(e.message)}</div><div class="muted" style="font-size:12.5px;margin-top:4px">若是跨域(CORS)或 401，请检查 Key、模型名/接入点，或改用允许浏览器直连的厂商；后端模式请确认服务端已配置 AI 环境变量。</div>`;
